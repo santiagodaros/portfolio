@@ -32,7 +32,8 @@
     ],
     "p-failover": [
       "A Site Recovery test failover brings up the replicas in an isolated network: you test the plan without interrupting replication or touching production.",
-      "A Site Recovery recovery plan groups the servers and defines the order in which they come up: for example, the database before the application."
+      "A Site Recovery recovery plan groups the servers and defines the order in which they come up: for example, the database before the application.",
+      "Site Recovery's commitment to support new Linux kernels within about 30 days, on a best-effort basis, applies to replication between Azure regions. On-premises to Azure replication doesn't have it."
     ],
     "p-auditoria": [
       "Legacy authentication doesn't support MFA. That's why blocking it is one of the first controls in any identity audit.",
