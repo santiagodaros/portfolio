@@ -32,7 +32,8 @@
     ],
     "p-failover": [
       "Un test failover de Site Recovery levanta las réplicas en una red aislada: probás el plan sin cortar la replicación ni tocar producción.",
-      "Un plan de recuperación de Site Recovery agrupa los servidores y define el orden en que se levantan: por ejemplo, la base de datos antes que la aplicación."
+      "Un plan de recuperación de Site Recovery agrupa los servidores y define el orden en que se levantan: por ejemplo, la base de datos antes que la aplicación.",
+      "El compromiso de soportar kernels nuevos de Linux en unos 30 días, en modalidad best effort, aplica a la replicación entre regiones de Azure. La replicación de on-premises a Azure no lo tiene."
     ],
     "p-auditoria": [
       "La autenticación heredada no admite MFA. Por eso bloquearla es uno de los primeros controles de cualquier auditoría de identidad.",

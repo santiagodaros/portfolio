@@ -1,0 +1,100 @@
+---
+title: "Cuando Azure Site Recovery no te soporta, el DR se diseña igual"
+description: "Qué hacer cuando tus servidores Linux quedan fuera de la matriz de soporte de ASR: volver a las preguntas de fondo, diseñar la ruta de recuperación con lo que ya tenés y no convertir un atajo no documentado en tu plan principal."
+date: 2026-12-02
+tags: ["azure-site-recovery", "disaster-recovery", "linux", "resiliencia", "veeam"]
+category: "Resiliencia"
+area: "dr"
+series: "governance-en-la-trinchera"
+lang: "es"
+draft: false
+publishAt: 2026-12-02T12:00:00-03:00   # sale a esta hora; antes se muestra como "Próximamente"
+featured: false
+cover: "/img/asr-fuera-de-matriz.webp"
+coverAlt: "Ilustración: un servidor Linux rechazado por la puerta de la matriz de soporte de Azure Site Recovery y una ruta alternativa que pasa por el backup, una copia fuera del sitio y la restauración en Azure."
+# linkedin: el link del post se suma el miércoles, cuando sale (PASO-MIERCOLES.md)
+translationKey: "asr-fuera-de-matriz"
+references:
+  - title: "Support matrix for disaster recovery of VMware VMs and physical servers to Azure"
+    source: "Microsoft Learn"
+    url: "https://learn.microsoft.com/azure/site-recovery/vmware-physical-azure-support-matrix"
+  - title: "Support matrix for Azure VM disaster recovery between Azure regions"
+    source: "Microsoft Learn"
+    url: "https://learn.microsoft.com/azure/site-recovery/azure-to-azure-support-matrix"
+  - title: "Develop a disaster recovery plan for multi-region deployments"
+    source: "Microsoft Learn"
+    url: "https://learn.microsoft.com/azure/well-architected/reliability/disaster-recovery"
+---
+
+Hace unos meses me tocó diseñar el plan de recuperación ante desastres de una empresa industrial con plantas en varios países. Los servidores críticos corrían Linux y, cuando fuimos a configurar Azure Site Recovery, el agente de replicación no soportaba la versión de kernel que tenían instalada.
+
+Ahí aparece la tentación de siempre: "ASR no lo soporta, entonces este servidor queda sin DR hasta que se actualice algo". Es la respuesta más cómoda y la más peligrosa, porque convierte una limitación de la herramienta en un hueco del plan.
+
+<figure>
+  <video src="/video/asr-fuera-de-matriz.mp4" poster="/video/asr-fuera-de-matriz.jpg" controls muted playsinline preload="metadata" width="1080" height="1350" class="article-video"></video>
+  <figcaption>El caso en un minuto, con Daruma.</figcaption>
+</figure>
+
+<PullQuote>
+  La matriz de soporte no decide si tenés DR. Decide qué herramienta no podés usar.
+</PullQuote>
+
+## Por qué un servidor queda afuera
+
+Para replicar una máquina on-premises, ASR instala el Mobility Service, un agente que trabaja muy cerca del kernel. Por eso Microsoft publica una matriz con las versiones de kernel soportadas por cada versión del agente, y no admite kernels personalizados: solo los que vienen de serie con cada versión de la distribución. <sup><a href="#ref-1">[1]</a></sup>
+
+El detalle que pocos miran es el desfase. Las distribuciones sacan kernels nuevos todo el tiempo, y el agente los va incorporando después. Para la replicación entre regiones de Azure, Microsoft ofrece un compromiso de *best effort* de unos 30 días para soportar kernels nuevos dentro de una serie ya soportada. Ese compromiso no cubre el escenario on-premises a Azure. <sup><a href="#ref-2">[2]</a></sup>
+
+En la práctica, un servidor Linux que se actualiza con disciplina puede quedar fuera de la matriz justamente por estar al día. Es un caso real y bastante más común de lo que se cuenta.
+
+## Volver a las preguntas de fondo
+
+Cuando la herramienta no entra, lo que sirve no es buscar la siguiente herramienta del catálogo. Es volver a las preguntas que el catálogo da por respondidas.
+
+**1. ¿Qué pasa si perdés el sitio entero?**
+
+Acordamos con el cliente que el escenario a cubrir era la pérdida total del sitio: los servidores productivos y también el servidor de backup local. Y que la recuperación sería manual, sin detección automática de la falla. Esa sola respuesta descarta muchas opciones y simplifica otras: no hace falta replicación continua para un escenario que se declara y se ejecuta a mano.
+
+**2. ¿Desde dónde volvés?**
+
+Los servidores corrían sistemas industriales sensibles a la latencia: ERP, controladores de planta, sensores. Correr eso desde la nube en el día a día no era opción. Azure quedó como **sitio de recuperación de última instancia**: el lugar donde se levanta todo si el sitio principal desapareció, no un espejo listo para cambiar de un clic.
+
+**3. ¿Cuánto podés pagar por mes?**
+
+El cliente puso un techo de costo mensual, del orden de algunos cientos de dólares. Ese número descartó de entrada cualquier arquitectura con máquinas encendidas en Azure todo el tiempo.
+
+Las tres respuestas juntas dibujan el DR mucho mejor que cualquier comparativa de productos: pérdida total, recuperación manual, Azure como última instancia y costo acotado.
+
+## La ruta que sí existe
+
+Con esas respuestas, la ruta se armó con piezas que, en su mayoría, ya existían:
+
+- **Reutilizar el backup que ya funcionaba.** La empresa tenía Veeam Backup & Replication operando en un datacenter de un proveedor. Montar una instancia nueva en Azure sumaba costo y otra cosa más para operar. Reutilizar lo existente fue la decisión más barata y la de menor riesgo.
+- **La copia vive lejos del desastre.** Los backups de cada país estaban en cuentas separadas de almacenamiento de objetos. Se centralizaron en una sola, fuera de las plantas. Si el sitio desaparece, la copia sigue estando.
+- **Azure entra solo si todo lo demás cayó.** La recuperación se diseñó como una restauración desde esa copia hacia máquinas en Azure. En tiempo normal, en Azure no corre nada. Se paga el almacenamiento, no el cómputo.
+
+El resultado no tiene la elegancia de un failover de ASR con un plan de recuperación orquestado. Tiene algo más importante: cubre el escenario acordado, con el presupuesto acordado, sin depender de que el agente soporte el próximo kernel.
+
+## El atajo que no es plan
+
+En el medio apareció una propuesta interesante: compilar el driver del Mobility Service contra los headers del kernel instalado, para no tener que bajar de versión. Técnicamente tiene sentido. Pero no está documentado por Microsoft y no hay forma de saber cómo se va a comportar en la próxima actualización del agente o del kernel.
+
+La decisión fue dejarlo como una investigación en paralelo y no como reemplazo del plan. Puede terminar sirviendo, pero lo que no está soportado no se convierte en tu plan principal. Un DR que depende de un truco es un DR que puede fallar justo el día que lo necesitás.
+
+## Qué haría distinto
+
+- **Revisar la matriz antes de actualizar, no después.** Si los servidores protegidos por ASR siguen el ciclo de parches de la distribución, la compatibilidad del agente tiene que ser parte del checklist de cada actualización de kernel.
+- **Escribir el escenario antes de elegir la herramienta.** Discutimos opciones técnicas antes de tener por escrito que el escenario era la pérdida total con recuperación manual. Con eso escrito desde el día uno, varias opciones se caían solas.
+- **Fechar la prueba de restore desde el diseño.** Un DR basado en restaurar backups es tan bueno como la última restauración que se probó. La prueba tiene que tener fecha antes de dar el plan por cerrado.
+
+> Estado del caso: el diseño está acordado con el cliente y la implementación está en curso. La prueba de restore en Azure es el próximo hito, antes de dar el plan por cerrado.
+
+## Checklist para tu entorno
+
+1. Listá los servidores Linux protegidos (o que querés proteger) con ASR y su versión de kernel actual.
+2. Contrastalos con la matriz de soporte de tu escenario. Ojo: la de Azure a Azure y la de on-premises a Azure son documentos distintos. <sup><a href="#ref-1">[1]</a></sup> <sup><a href="#ref-2">[2]</a></sup>
+3. Para cada servidor que quede afuera, respondé por escrito las tres preguntas: qué perdés, desde dónde volvés y cuánto podés pagar.
+4. Antes de comprar nada, revisá qué backup ya tenés funcionando y si la copia vive fuera del sitio.
+5. Si la ruta termina en restaurar backups, poné fecha a la primera prueba de restore y medí cuánto tarda de verdad. <sup><a href="#ref-3">[3]</a></sup>
+
+No entrar en la matriz no te deja sin DR. Te obliga a diseñarlo.

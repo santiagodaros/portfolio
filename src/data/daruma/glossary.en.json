@@ -31,6 +31,12 @@
       "proj": "p-failover"
     },
     {
+      "k": ["mobility service", "replication agent", "support matrix", "unsupported kernel"],
+      "a": "The <b>Mobility Service</b> is the agent Azure Site Recovery installs on each on-premises machine to replicate it. It works very close to the kernel, so each agent version supports a specific list of Linux kernels and doesn't support custom kernels. If your kernel isn't in the matrix, ASR can't protect that server and DR has to be designed another way.",
+      "art": "art-asr-fuera-de-matriz",
+      "proj": "p-failover"
+    },
+    {
       "k": ["continuity", "backup is not continuity", "backup and continuity", "backup vs dr", "backup and dr", "business continuity"],
       "a": "A <b>backup</b> is a copy; <b>continuity</b> is being able to operate again within the time the business tolerates. A backup that finishes green doesn't guarantee that time.",
       "art": "art-rto"
@@ -115,6 +121,10 @@
     "art-backups": {
       "t": "You are paying production backup prices for test servers",
       "k": ["backups article", "backup article", "article about backups", "article on backups", "article about snapshots", "article on snapshots", "article about backup tiers", "article about criticality", "paying for production backups"]
+    },
+    "art-asr-fuera-de-matriz": {
+      "t": "When Azure Site Recovery doesn't support you, you still design the DR",
+      "k": ["asr article", "site recovery article", "article about asr", "article about site recovery", "article about kernels", "support matrix article", "outside the matrix", "last resort"]
     }
   }
 }
