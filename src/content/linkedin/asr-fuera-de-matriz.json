@@ -4,6 +4,7 @@
   "publishAt": "2026-12-02T12:00:00-03:00",
   "tag": "Resiliencia",
   "summary": "Servidores Linux con un kernel fuera de la matriz de soporte de ASR. En vez de dejarlos sin DR, volver a las preguntas de fondo y diseñar la ruta con lo que ya existía. Con video de Daruma.",
+  "url": "https://www.linkedin.com/posts/santiagodaros_azure-azuresiterecovery-disasterrecovery-ugcPost-7533698458097152000-ir3I/",
   "area": "dr",
   "articleSlug": "asr-fuera-de-matriz"
 }
