@@ -60,7 +60,7 @@ El portal tiene una vista de impacto de cada política, y está buena para una p
 
 El problema es que los casos que más duelen casi nunca son interactivos: cuentas de servicio, aplicaciones que mandan mails por SMTP, integraciones viejas con autenticación heredada. Si medís solo lo interactivo, no los ves hasta el día que se cortan.
 
-Por eso medí las seis políticas sobre siete días de logs, **interactivos y no interactivos**, con un script de PowerShell contra Microsoft Graph que consolida los resultados de report-only por política, usuario, aplicación y tipo de cliente. Un detalle del camino: el filtro del lado del servidor de la API me devolvía muchos menos eventos que leer todo y filtrar del lado del script. La comparación lado a lado mostró diferencias de hasta 20 veces. Desde ahí, filtro siempre del lado del cliente.
+Por eso medí las seis políticas sobre siete días de logs, **interactivos y no interactivos**, con un script de PowerShell contra Microsoft Graph que consolida los resultados de report-only por política, usuario, aplicación y tipo de cliente. Un detalle del camino: el filtro del lado del servidor de la API me devolvía muchos menos eventos que leer todo y filtrar del lado del script. La comparación lado a lado mostró diferencias de más de diez veces. Desde ahí, filtro siempre del lado del cliente.
 
 ## Si tus logs van a Log Analytics: la misma medición en KQL
 
@@ -119,11 +119,11 @@ Con la lista de impactados en la mano, la tentación es excluir a todos los que 
 
 | Lo que apareció | Qué hicimos | Por qué |
 |---|---|---|
-| Cinco cuentas de servicio bloqueadas por MFA | Exclusión por grupo, con responsable, motivo y vencimiento | Una cuenta de servicio no puede hacer MFA; se compensa con otros controles |
+| Varias cuentas de servicio bloqueadas por MFA | Exclusión por grupo, con responsable, motivo y vencimiento | Una cuenta de servicio no puede hacer MFA; se compensa con otros controles |
 | Una cuenta que manda mails por SMTP AUTH (autenticación heredada) | Exclusión temporal mientras se migra a OAuth o a un conector | La exclusión tiene fecha de salida, no es para siempre |
-| Unos 30 usuarios que trabajan desde un país vecino | Agregar el país a la ubicación permitida, sin exclusiones individuales | Es operación legítima, no una excepción |
+| Unas decenas de usuarios que trabajan desde un país vecino | Agregar el país a la ubicación permitida, sin exclusiones individuales | Es operación legítima, no una excepción |
 | Usuarios que viajan | Grupo de excepción temporal | Se entra y se sale del grupo, la política queda intacta |
-| Unos 15 usuarios marcados con riesgo | Revisarlos en Identity Protection, no excluirlos | Si la política los bloquea, puede que esté haciendo exactamente su trabajo |
+| Un grupo chico de usuarios marcados con riesgo | Revisarlos en Identity Protection, no excluirlos | Si la política los bloquea, puede que esté haciendo exactamente su trabajo |
 | Un intento de inicio de sesión con autenticación heredada desde otro país | No excluir: investigar | Una política que bloquea un posible ataque no se rompe, se celebra |
 | La cuenta de emergencia (*break-glass*) sin excluir | Excluirla de todas las políticas | Si una política sale mal, es la forma de volver a entrar |
 
