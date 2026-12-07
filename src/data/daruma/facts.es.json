@@ -37,7 +37,8 @@
     ],
     "p-auditoria": [
       "La autenticación heredada no admite MFA. Por eso bloquearla es uno de los primeros controles de cualquier auditoría de identidad.",
-      "El acceso condicional tiene un modo solo informe: permite medir el impacto de una política antes de activarla."
+      "El acceso condicional tiene un modo solo informe: permite medir el impacto de una política antes de activarla.",
+      "La vista de impacto de una política en el portal de Entra muestra los inicios de sesión interactivos. Las cuentas de servicio y la autenticación heredada suelen aparecer en los no interactivos."
     ],
     "p-gobernanza": [
       "Una Azure Policy con efecto Deny frena el recurso antes de que se cree; con Audit solo lo marca. Elegir entre las dos es una decisión de negocio.",
