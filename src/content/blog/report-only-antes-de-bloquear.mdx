@@ -1,0 +1,153 @@
+---
+title: "Report-only antes de bloquear: medí el impacto de Acceso Condicional antes de dejar a alguien afuera"
+description: "Cómo medir el impacto real de las políticas de Acceso Condicional en modo report-only antes de activarlas: qué mirar, qué no muestra el portal, cómo decidir cada exclusión y el error de una sola palabra que habría bloqueado a más de mil usuarios."
+date: 2026-12-09
+tags: ["entra-id", "conditional-access", "identidad", "seguridad", "kql"]
+category: "Identidad"
+area: "identity"
+series: "governance-en-la-trinchera"
+lang: "es"
+draft: false
+publishAt: 2026-12-09T12:00:00-03:00   # sale a esta hora; antes se muestra como "Próximamente"
+featured: false
+cover: "/img/report-only-antes-de-bloquear.webp"
+coverAlt: "Ilustración: un interruptor de política de Acceso Condicional entre Report-only y On, con el contador de usuarios que quedarían bloqueados antes de activarlo."
+# linkedin: el link del post se suma cuando sale (PASO-MIERCOLES.md)
+translationKey: "report-only-antes-de-bloquear"
+references:
+  - title: "Analyze Conditional Access policy impact (report-only mode)"
+    source: "Microsoft Learn"
+    url: "https://learn.microsoft.com/entra/identity/conditional-access/concept-conditional-access-report-only"
+  - title: "Conditional Access insights and reporting"
+    source: "Microsoft Learn"
+    url: "https://learn.microsoft.com/entra/identity/conditional-access/howto-conditional-access-insights-reporting"
+  - title: "Plan a Conditional Access deployment"
+    source: "Microsoft Learn"
+    url: "https://learn.microsoft.com/entra/identity/conditional-access/plan-conditional-access"
+  - title: "Learn about the sign-in log activity details"
+    source: "Microsoft Learn"
+    url: "https://learn.microsoft.com/entra/identity/monitoring-health/concept-sign-in-log-activity-details"
+---
+
+Hace poco me tocó preparar la activación de seis políticas de Acceso Condicional para una empresa con más de mil usuarios. Estaban todas en report-only, bien armadas en apariencia, con nombres prolijos y exclusiones cargadas. La tentación era la de siempre: "están en report-only hace semanas y nadie se quejó, activemos".
+
+Nadie se quejó porque report-only no bloquea a nadie. Ese es justamente el punto.
+
+<figure>
+  <video src="/video/report-only-antes-de-bloquear.mp4" poster="/video/report-only-antes-de-bloquear.jpg" controls muted playsinline preload="metadata" width="1080" height="1350" class="article-video"></video>
+  <figcaption>El caso en un minuto, con Daruma.</figcaption>
+</figure>
+
+<PullQuote>
+  Una política de Acceso Condicional se habilita con datos, no con fe.
+</PullQuote>
+
+## Report-only no es un período de prueba, es una medición
+
+En modo report-only, Entra ID evalúa la política en cada inicio de sesión pero no la aplica, y deja el resultado registrado en los logs. <sup><a href="#ref-1">[1]</a></sup> Si nadie lee esos resultados, dejar la política semanas en ese estado no prueba nada: solo posterga la sorpresa.
+
+Los resultados que importan son tres:
+
+- **Report-only: Failure:** se cumplían las condiciones y la política habría bloqueado el acceso.
+- **Report-only: User action required:** el usuario habría tenido que hacer algo, por ejemplo MFA. En report-only no se le pide, así que no sabés si lo habría podido completar. <sup><a href="#ref-1">[1]</a></sup>
+- **Report-only: Success:** la política se habría cumplido sin fricción.
+
+El trabajo es contar los dos primeros por política, por usuario y por tipo de cliente, y decidir qué hacer con cada caso antes de activar.
+
+## Lo que no te muestra la vista de impacto del portal
+
+El portal tiene una vista de impacto de cada política, y está buena para una primera mirada. Pero tiene un límite que pocos leen: muestra el impacto sobre los **inicios de sesión interactivos**. <sup><a href="#ref-1">[1]</a></sup>
+
+El problema es que los casos que más duelen casi nunca son interactivos: cuentas de servicio, aplicaciones que mandan mails por SMTP, integraciones viejas con autenticación heredada. Si medís solo lo interactivo, no los ves hasta el día que se cortan.
+
+Por eso medí las seis políticas sobre siete días de logs, **interactivos y no interactivos**, con un script de PowerShell contra Microsoft Graph que consolida los resultados de report-only por política, usuario, aplicación y tipo de cliente. Un detalle del camino: el filtro del lado del servidor de la API me devolvía muchos menos eventos que leer todo y filtrar del lado del script. La comparación lado a lado mostró diferencias de hasta 20 veces. Desde ahí, filtro siempre del lado del cliente.
+
+## Si tus logs van a Log Analytics: la misma medición en KQL
+
+Si enviás los logs de inicio de sesión de Entra a un workspace de Log Analytics, podés hacer la misma medición con una consulta de solo lectura. <sup><a href="#ref-2">[2]</a></sup> Esta resume el impacto por política, sumando interactivos y no interactivos:
+
+```kusto
+// Impacto de las políticas en report-only, últimos 7 días
+union
+    (SigninLogs
+        | extend CAP = ConditionalAccessPolicies, Tipo = "Interactivo"),
+    (AADNonInteractiveUserSignInLogs
+        | extend CAP = parse_json(ConditionalAccessPolicies), Tipo = "No interactivo")
+| where TimeGenerated > ago(7d)
+| mv-expand CA = CAP
+| extend Politica = tostring(CA.displayName), Resultado = tostring(CA.result)
+| where Resultado in ("reportOnlyFailure", "reportOnlyInterrupted")
+| summarize Eventos = count(),
+            Usuarios = dcount(UserPrincipalName),
+            Apps = make_set(AppDisplayName, 5),
+            Clientes = make_set(ClientAppUsed, 5)
+    by Politica, Resultado, Tipo
+| order by Usuarios desc
+```
+
+Y esta baja al detalle de quién quedaría afectado, que es la lista con la que se decide cada exclusión:
+
+```kusto
+// Candidatos a revisar por política y usuario
+union
+    (SigninLogs
+        | extend CAP = ConditionalAccessPolicies),
+    (AADNonInteractiveUserSignInLogs
+        | extend CAP = parse_json(ConditionalAccessPolicies))
+| where TimeGenerated > ago(7d)
+| mv-expand CA = CAP
+| where tostring(CA.result) in ("reportOnlyFailure", "reportOnlyInterrupted")
+| summarize Eventos = count(),
+            Paises = make_set(Location, 5),
+            Clientes = make_set(ClientAppUsed, 5),
+            Ultimo = max(TimeGenerated)
+    by Politica = tostring(CA.displayName), UserPrincipalName
+| order by Politica asc, Eventos desc
+```
+
+> Probado en: [COMPLETAR: mes y año, y en qué entorno corriste las consultas]. Las dos son de solo lectura.
+
+## El error de una palabra
+
+Lo más importante de la medición no fue una exclusión. Fue una política que, tal como estaba escrita, **habría bloqueado a más de mil usuarios** el día que se activara.
+
+La política pedía dispositivo compatible **y** MFA. La intención era dispositivo compatible **o** MFA. En el portal es una opción entre "requerir todos los controles seleccionados" y "requerir uno de los controles seleccionados". Una palabra. En report-only no le pasó nada a nadie, así que nadie lo notó.
+
+Este es el tipo de error que solo aparece si medís. La recomendación fue cambiar el control a "uno de los controles", volver a medir y recién después activar.
+
+## Cada caso tiene su respuesta, y casi nunca es "excluir"
+
+Con la lista de impactados en la mano, la tentación es excluir a todos los que aparecen y activar. Así es como una política de seguridad termina llena de agujeros. Lo que hicimos fue decidir caso por caso:
+
+| Lo que apareció | Qué hicimos | Por qué |
+|---|---|---|
+| Cinco cuentas de servicio bloqueadas por MFA | Exclusión por grupo, con responsable, motivo y vencimiento | Una cuenta de servicio no puede hacer MFA; se compensa con otros controles |
+| Una cuenta que manda mails por SMTP AUTH (autenticación heredada) | Exclusión temporal mientras se migra a OAuth o a un conector | La exclusión tiene fecha de salida, no es para siempre |
+| Unos 30 usuarios que trabajan desde un país vecino | Agregar el país a la ubicación permitida, sin exclusiones individuales | Es operación legítima, no una excepción |
+| Usuarios que viajan | Grupo de excepción temporal | Se entra y se sale del grupo, la política queda intacta |
+| Unos 15 usuarios marcados con riesgo | Revisarlos en Identity Protection, no excluirlos | Si la política los bloquea, puede que esté haciendo exactamente su trabajo |
+| Un intento de inicio de sesión con autenticación heredada desde otro país | No excluir: investigar | Una política que bloquea un posible ataque no se rompe, se celebra |
+| La cuenta de emergencia (*break-glass*) sin excluir | Excluirla de todas las políticas | Si una política sale mal, es la forma de volver a entrar |
+
+Dos reglas que salieron de este trabajo y que aplico siempre:
+
+- **Las exclusiones van por grupo, nunca usuario por usuario dentro de la política**, y cada grupo se revisa cada 90 días.
+- **Antes de excluir, preguntá si la política está fallando o está funcionando.** Un bloqueo no siempre es un error.
+
+## Qué haría distinto
+
+- **Medir desde el primer día en report-only, no al final.** Si la medición corre desde que se crea la política, el error de una palabra aparece en la primera semana.
+- **Incluir los inicios de sesión no interactivos desde el arranque.** Son los que tienen las cuentas de servicio y la autenticación heredada.
+- **Pedirle a cada exclusión un dueño y una fecha.** Una exclusión sin vencimiento es permanente, aunque nadie lo haya decidido así.
+
+## Checklist antes de pasar una política a On
+
+1. Medí al menos 7 días de resultados en report-only, **interactivos y no interactivos**.
+2. Para cada política, contá usuarios con *Failure* y con *User action required*.
+3. Revisá la lógica de los controles: ¿pide **todos** o **uno** de los seleccionados? ¿Es lo que querías?
+4. Clasificá cada impactado: cuenta de servicio, ubicación legítima, riesgo real o posible ataque. Cada uno tiene una respuesta distinta.
+5. Confirmá que la cuenta de emergencia está excluida de todas las políticas. <sup><a href="#ref-3">[3]</a></sup>
+6. Comunicá antes de activar a quienes se les va a empezar a pedir algo nuevo, como MFA.
+7. Activá, y seguí mirando los logs la primera semana. <sup><a href="#ref-4">[4]</a></sup>
+
+Report-only no es un trámite para cumplir antes de activar. Es la única oportunidad de ver el impacto sin pagar su costo.
