@@ -83,6 +83,12 @@
       "proj": "p-auditoria"
     },
     {
+      "k": ["report-only", "report only", "solo informe", "impacto de politica", "impacto de una politica"],
+      "a": "En modo <b>report-only</b>, Entra ID evalúa una política de Acceso Condicional en cada inicio de sesión pero no la aplica: solo registra qué habría pasado (Failure, User action required, Success). Sirve para medir el impacto antes de activarla, siempre que alguien lea los resultados, incluidos los inicios de sesión no interactivos.",
+      "art": "art-report-only-antes-de-bloquear",
+      "proj": "p-auditoria"
+    },
+    {
       "k": ["snapshot", "snapshots", "instant restore", "restauracion instantanea"],
       "a": "Los snapshots de <b>restauración instantánea</b> de Azure Backup se guardan junto a los discos para restaurar en minutos un error reciente. Se cobran aparte del vault: con política Standard son incrementales; con Enhanced, el primero es una copia completa. Para el caso más común, un error de ayer, alcanzan 1 o 2 días.",
       "art": "art-backups",
@@ -125,6 +131,10 @@
     "art-asr-fuera-de-matriz": {
       "t": "Cuando Azure Site Recovery no te soporta, el DR se diseña igual",
       "k": ["articulo de asr", "articulo de site recovery", "articulo de kernel", "articulo de la matriz", "asr no te soporta", "fuera de la matriz", "ultima instancia"]
+    },
+    "art-report-only-antes-de-bloquear": {
+      "t": "Report-only antes de bloquear",
+      "k": ["articulo de report-only", "articulo de report only", "articulo de acceso condicional", "articulo de conditional access", "articulo de exclusiones", "report-only antes de bloquear", "una sola palabra"]
     }
   }
 }

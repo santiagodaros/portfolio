@@ -83,6 +83,12 @@
       "proj": "p-auditoria"
     },
     {
+      "k": ["report-only", "report only", "policy impact"],
+      "a": "In <b>report-only</b> mode, Entra ID evaluates a Conditional Access policy on every sign-in but doesn't enforce it: it only records what would have happened (Failure, User action required, Success). It's for measuring the impact before turning the policy on, as long as someone reads the results, non-interactive sign-ins included.",
+      "art": "art-report-only-antes-de-bloquear",
+      "proj": "p-auditoria"
+    },
+    {
       "k": ["snapshot", "snapshots", "instant restore"],
       "a": "Azure Backup <b>instant restore</b> snapshots are kept next to the disks so a recent mistake can be restored in minutes. They are billed separately from the vault: with a Standard policy they are incremental; with Enhanced, the first one is a full copy. For the most common case, an error from yesterday, 1 or 2 days are enough.",
       "art": "art-backups",
@@ -125,6 +131,10 @@
     "art-asr-fuera-de-matriz": {
       "t": "When Azure Site Recovery doesn't support you, you still design the DR",
       "k": ["asr article", "site recovery article", "article about asr", "article about site recovery", "article about kernels", "support matrix article", "outside the matrix", "last resort"]
+    },
+    "art-report-only-antes-de-bloquear": {
+      "t": "Report-only before you block",
+      "k": ["report-only article", "report only article", "conditional access article", "article about report-only", "article about conditional access", "article about exclusions", "report-only before blocking"]
     }
   }
 }

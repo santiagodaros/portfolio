@@ -37,7 +37,8 @@
     ],
     "p-auditoria": [
       "Legacy authentication doesn't support MFA. That's why blocking it is one of the first controls in any identity audit.",
-      "Conditional Access has a report-only mode: it lets you measure the impact of a policy before turning it on."
+      "Conditional Access has a report-only mode: it lets you measure the impact of a policy before turning it on.",
+      "The policy impact view in the Entra portal shows interactive sign-ins. Service accounts and legacy authentication usually show up in the non-interactive ones."
     ],
     "p-gobernanza": [
       "An Azure Policy with the Deny effect stops the resource before it is created; with Audit it only flags it. Choosing between the two is a business decision.",
