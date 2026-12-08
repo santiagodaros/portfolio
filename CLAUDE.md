@@ -30,7 +30,7 @@ Sitio personal en Astro 4 + MDX, desplegado en Vercel. El rediseño (terminado) 
 ## Despliegue
 
 - Vercel despliega `main`; cada PR genera un preview protegido por login. `vercel.json` tiene los redirects (`/articulos` pasa a la pestaña Artículos del hub) y el `Content-Type` de los `.kql`.
-- Los artículos con `publishAt` salen con un deploy: el mismo workflow `rebuild-semanal.yml` también corre los miércoles a las 15:00 y 15:12 UTC (12:00 en Argentina) y dispara el mismo Deploy Hook. Para otra hora de salida hay que sumar el cron correspondiente.
+- Los artículos con `publishAt` salen con un deploy: el mismo workflow `rebuild-semanal.yml` también corre los miércoles y los viernes a las 15:00 y 15:12 UTC (12:00 en Argentina) y dispara el mismo Deploy Hook. Para otra hora de salida hay que sumar el cron correspondiente.
 - Los contadores de "últimos 12 meses" (`/comunidad`, `/estado`, Daruma) se calculan **al construir**. Por eso hay una reconstrucción semanal: `.github/workflows/rebuild-semanal.yml` dispara un Deploy Hook de Vercel los lunes (también se puede correr a mano desde Actions).
 - Configuración única del rebuild: en Vercel, Settings > Git > Deploy Hooks, crear un hook para `main`; en GitHub, Settings > Secrets and variables > Actions, guardar su URL como `VERCEL_DEPLOY_HOOK_URL`. Sin ese secreto el workflow avisa y termina sin error. GitHub pausa los workflows programados tras 60 días sin actividad en el repositorio.
 
