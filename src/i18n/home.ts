@@ -15,7 +15,7 @@ const es = {
     facts: [
       { id: 'clients', value: '+200', label: 'clientes en un portal en producción' },
       { id: 'tools', value: '5', label: 'herramientas internas en un año' },
-      { id: 'certs', value: '6', label: 'certificaciones de Microsoft' },
+      { id: 'certs', value: '9', label: 'certificaciones de Microsoft' },
     ],
     photoAlt: 'Santiago Da Ros presentando con un micrófono',
   },
@@ -189,7 +189,7 @@ const en: typeof es = {
     facts: [
       { id: 'clients', value: '+200', label: 'clients in a production portal' },
       { id: 'tools', value: '5', label: 'internal tools in one year' },
-      { id: 'certs', value: '6', label: 'Microsoft certifications' },
+      { id: 'certs', value: '9', label: 'Microsoft certifications' },
     ],
     photoAlt: 'Santiago Da Ros presenting with a microphone',
   },
@@ -353,9 +353,40 @@ const en: typeof es = {
 
 export const home = { es, en } satisfies Record<Lang, typeof es>;
 
-/** Certificaciones de Microsoft del rol (6) + SC-100 en curso, de la más nueva a la más vieja por fecha de obtención (la de Learn).
+/** Certificaciones de Microsoft del rol (9) + SC-100 en curso, de la más nueva a la más vieja por fecha de obtención (la de Learn).
  * Los links son de verificación en Learn. Una nueva va arriba, con su `date`. */
-export const certs = [
+export const certs: readonly {
+  code: string;
+  date: string;
+  /** Associate / Expert. GH-300 no tiene nivel. */
+  level?: string;
+  name: string;
+  badge: string;
+  url: string;
+}[] = [
+  {
+    code: 'AB-100',
+    date: '2026-12-11',
+    level: 'Expert',
+    name: 'Agentic AI Business Solutions Architect',
+    badge: 'ab100',
+    url: 'https://learn.microsoft.com/api/credentials/share/es-es/SantiagoDaRos-6508/690A59329F330CF1?sharingId=51E475397D223B51',
+  },
+  {
+    code: 'AI-103',
+    date: '2026-12-01',
+    level: 'Associate',
+    name: 'Azure AI Apps and Agents Developer',
+    badge: 'ai103',
+    url: 'https://learn.microsoft.com/api/credentials/share/es-es/SantiagoDaRos-6508/14C29F9BB76257B?sharingId=51E475397D223B51',
+  },
+  {
+    code: 'GH-300',
+    date: '2026-11-28',
+    name: 'GitHub Copilot',
+    badge: 'gh300',
+    url: 'https://learn.microsoft.com/api/credentials/share/es-es/SantiagoDaRos-6508/43739B05D2ED9717?sharingId=51E475397D223B51',
+  },
   {
     code: 'AZ-700',
     date: '2026-11-13',
@@ -404,7 +435,7 @@ export const certs = [
     badge: 'az104',
     url: 'https://learn.microsoft.com/api/credentials/share/es-es/SantiagoDaRos-6508/19D30964F4E0E0D5?sharingId=51E475397D223B51',
   },
-] as const;
+];
 
 export const certInProgress = {
   code: 'SC-100',

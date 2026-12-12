@@ -29,7 +29,7 @@
     {
       "sel": ".facts",
       "title": "El año en tres números",
-      "text": "Un portal en producción con más de 200 clientes, 5 herramientas internas en un año y 6 certificaciones de Microsoft."
+      "text": "Un portal en producción con más de 200 clientes, 5 herramientas internas en un año y 9 certificaciones de Microsoft."
     },
     {
       "sel": "[data-project-open=\"p-portal\"]",
@@ -51,7 +51,7 @@
     {
       "sel": ".certs",
       "title": "Certificaciones",
-      "text": "Seis certificaciones de Microsoft, cada una verificable en Learn. SC-100 está en curso."
+      "text": "Nueve certificaciones de Microsoft, cada una verificable en Learn. SC-100 está en curso."
     },
     {
       "sel": "#comunidad .feed__grid",

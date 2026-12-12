@@ -79,8 +79,8 @@
   "entries": [
     {
       "s": 1,
-      "k": ["certification", "certifications", "certified", "certificate", "certs", "az-", "sc-"],
-      "a": "Santiago holds six Microsoft certifications: AZ-700, SC-300, AZ-400 (DevOps Engineer Expert), AZ-305 (Solutions Architect Expert), AZ-800/801 and AZ-104 (newest first). SC-100 is in progress. Each one can be verified on Microsoft Learn.",
+      "k": ["certification", "certifications", "certified", "certificate", "certs", "az-", "sc-", "ab-100", "ai-103", "gh-300"],
+      "a": "Santiago holds nine Microsoft certifications: AB-100 (Agentic AI Business Solutions Architect Expert), AI-103 (Azure AI Apps and Agents Developer Associate), GH-300 (GitHub Copilot), AZ-700, SC-300, AZ-400 (DevOps Engineer Expert), AZ-305 (Solutions Architect Expert), AZ-800/801 and AZ-104 (newest first). SC-100 is in progress. Each one can be verified on Microsoft Learn.",
       "c": [{ "t": "See certifications", "href": "stack", "go": 1 }]
     },
     {

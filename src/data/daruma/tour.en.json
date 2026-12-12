@@ -29,7 +29,7 @@
     {
       "sel": ".facts",
       "title": "The year in three numbers",
-      "text": "A portal in production with more than 200 clients, 5 internal tools in a year and 6 Microsoft certifications."
+      "text": "A portal in production with more than 200 clients, 5 internal tools in a year and 9 Microsoft certifications."
     },
     {
       "sel": "[data-project-open=\"p-portal\"]",
@@ -51,7 +51,7 @@
     {
       "sel": ".certs",
       "title": "Certifications",
-      "text": "Six Microsoft certifications, each one verifiable on Learn. SC-100 is in progress."
+      "text": "Nine Microsoft certifications, each one verifiable on Learn. SC-100 is in progress."
     },
     {
       "sel": "#comunidad .feed__grid",
